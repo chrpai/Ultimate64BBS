@@ -482,7 +482,16 @@ ae_pidx ldx SV
         adc #7                  ; (the carry is set: fm + 8 = 10 or 11, q12 and q13)
         tax
         rts
-_x      cpx #8                  ; the level question of an add that waits asks the level to write second (SV+15 = 3, 4)
+_x      cpx #9                  ; "Delete files too?": a folder (SV+16 = 1) and a base (2) say folder and base instead
+        bne _x8
+        lda SV+16
+        beq _r
+        cmp #2
+        ldx #14
+        bcc _r
+        ldx #15
+        rts
+_x8     cpx #8                  ; the level question of an add that waits asks the level to write second (SV+15 = 3, 4)
         bne _r
         lda SV+15
         and #4
@@ -887,7 +896,7 @@ k_base  .null "base"
 m_badname .null "Bad name."
 s_crlf  .byte 13, 10, 0
 
-p_lo    .byte q0-q0, q2-q0, q3-q0, q4-q0, q5-q0, q7-q0, q8-q0, q9-q0, q1-q0, q11-q0, q12-q0, q13-q0, q14-q0, q15-q0
+p_lo    .byte q0-q0, q2-q0, q3-q0, q4-q0, q5-q0, q7-q0, q8-q0, q9-q0, q1-q0, q11-q0, q12-q0, q13-q0, q14-q0, q15-q0, q16-q0, q17-q0
 q0      .null "Name"
 q1      .null "Read level 0-3 (keeps "
 q2      .null "Title"
@@ -903,6 +912,8 @@ q12     .null "Name of folder"
 q13     .null "Name of base"
 q15     .null "Write level 0-3 (keeps "
 q14     .null "Are you sure? (y/N)"
+q16     .null "Delete folder? (y/N)"
+q17     .null "Delete base? (y/N)"
 ae_fk   .byte 0
 ae_ok   .byte 0
 enum    .byte 0

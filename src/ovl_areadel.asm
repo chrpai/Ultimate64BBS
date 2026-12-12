@@ -91,8 +91,10 @@ _nd     lda #0
         sta SV+16               ; (1: a folder: the kind word is "folder", not "file"; a base is asked like a folder)
         lda ae_fk
         cmp #'B'
-        beq _bs
-        cmp #'F'
+        bne _nb
+        inc SV+16               ; (a base: 2, and the question says base)
+        bne _bs
+_nb     cmp #'F'
         bne _gone
         lda ey
         cmp #'O'

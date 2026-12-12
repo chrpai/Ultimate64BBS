@@ -396,9 +396,9 @@ _ovok   jsr dot                 ; (the overlays are in)
         jsr scr_reset
         lda #OVL_INIT           ; every screen is read now, before callers arrive, and the command files (INIT.OVL)
         jsr ovl_call
-        jsr pal_run             ; (and the palette of the board)
         jsr dot
-_noscr  lda con_bd              ; (the default board's color, for the host view)
+_noscr  jsr pal_run             ; the palette of the board, also after setup (skip_load): what the core holds may be another board's
+        lda con_bd              ; (the default board's color, for the host view)
         jsr cc_save
         lda #2                  ; (INIT: read the USERS file)
         jsr ini_dot

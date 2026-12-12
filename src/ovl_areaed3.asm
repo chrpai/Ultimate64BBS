@@ -142,11 +142,18 @@ _k9     lda LIN
         lda #'N'
 _ey     pha
         ldx cur
-        jsr node_putc
+        cmp #'Y'
+        beq _sy
+        lda #<m_no              ; the answer is shown as a word and the line ends: Yes, or No for any other key
+        ldy #>m_no
+        bne _sp
+_sy     lda #<m_yes
+        ldy #>m_yes
+_sp     jsr node_puts
         pla
         cmp #'Y'
         beq _go
-        sta LIN                 ; (N: AREAED.OVL op 5 says Cancel.)
+        sta LIN                 ; (N: AREAED.OVL op 5 says Cancelled.)
         bne a3_sd
 _go     lda #RC_FETCH
         jsr a3_tp
@@ -199,4 +206,6 @@ a3_tp   pha
         jmp reu_do
 m_badlv .null "Level 0-3."
 m_crlf  .byte 13, 10, 0
+m_yes   .null "Yes", 13, 10
+m_no    .null "No", 13, 10
 

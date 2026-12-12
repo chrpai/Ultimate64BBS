@@ -36,7 +36,7 @@ JIFFY  = $A2            ; low byte of the jiffy clock (TI), kept by kfree.asm
 
 ; per node screen progress
         .include "states.asm"
-MOD_COUNT  = 6
+MOD_COUNT  = 12          ; 0 TERMTYPE, 1 MAIN, 2 LOGOFF, 3 CONSOLE, 4 NEWUSER, 5 GLOBAL, 6 LOGON (no bundle), 7 BOARDS, 8 UDBOARDS, 9 GFILES, 10 PFILES, 11 AREAED
 
 print   .macro
         lda #<\1
@@ -1363,8 +1363,33 @@ note_time:
 _n      rts
 
 ; bund_off: where the bundle of each module starts in REU bank RB_SCREENS (a bundle is at most TR_LEN bytes)
-bund_off    .byte 0, >TR_LEN, 2 * >TR_LEN, 3 * >TR_LEN, 4 * >TR_LEN, 5 * >TR_LEN    ; (one per module: MOD_COUNT)
+; the slot of each module (the page it starts at, and the most it may hold: pages): the big ones are MAIN and GLOBAL, one screen buffer (TR_LEN) each
+bund_off    .byte $00, $30, $08, $10, $18, $54, $78, $78, $8C, $A0, $B4, $C8
         .cerror * - bund_off != MOD_COUNT, "bund_off needs one entry per module"
+bund_max    .byte $08, $24, $08, $08, $18, $24, $00, $14, $14, $14, $14, $14
+        .cerror * - bund_max != MOD_COUNT, "bund_max needs one entry per module"
+; bund_cap: X = module, A = the high byte of the length of its bundle -> A = the high byte to keep (at most bund_max); C=1 when it was cut (the low byte is 0 then)
+bund_cap cmp bund_max,x
+        bcc _k
+        lda #0
+        sta bund_llo,x
+        lda bund_max,x
+        sec
+        rts
+_k      clc
+        rts
+; bund_lo: X = module: the board's own MODULE.TXT (lo_len, reu_len) is cut to the slot of the module
+bund_lo  lda lo_len+1
+        cmp bund_max,x
+        bcc _r
+        lda bund_max,x
+        sta lo_len+1
+        sta reu_len+1
+        lda #0
+        sta lo_len
+        sta reu_len
+_r      rts
+lo_len   .word 0               ; the length of the board's own MODULE.TXT of the module being read (MENU.OVL preload)
 ; bund_reu: X = module -> the REU transfer for its bundle (the buffer TR_BASE <-> bank RB_SCREENS)
 bund_reu:
         lda #<TR_BASE
@@ -5463,9 +5488,9 @@ m_nofile    .text 13, "(SCREEN FILE MISSING)", 13, 0
 scrname .macro
         .text \1, 0
 .endm
-mod_tab     .byte 0, 0, 0, 1, 1, 1, 2, 3, 5, 5, 1, 1, 5, 5, 5, 6, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 4, 1, 1, 1, 1, 5, 5, 5, 5, 1, 5, 5, 5, 5, 5, 5, 6, 4, 5, 5, 5, 5, 1, 5, 5, 1, 5, 4, 4, 5, 5, 5; module of each screen (4: NEWUSER, 5: GLOBAL, 6: LOGON, no bundle)
-            .cerror * - mod_tab != SCR_COUNT, "mod_tab needs one entry per screen"
-mod_first   .byte 0, 3, 6, 7, 21, 39               ; the first screen of each module
+mod_tab     .byte 0, 0, 0, 1, 1, 1, 2, 3, 5, 5, 1, 1, 5, 5, 5, 6, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 4, 1, 1, 1, 1, 5, 5, 5, 5, 1, 5, 5, 5, 5, 5, 5, 6, 4, 5, 5, 5, 5, 1, 5, 5, 1, 5, 4, 4, 5, 5, 5, 7, 8, 9, 10, 11   ; module of each screen (4: NEWUSER, 5: GLOBAL, 6: LOGON, no bundle) (the last five: the stand-ins SCR_MBD .. SCR_MAE of the modules of the areas, for msg_which)
+            .cerror * - mod_tab != SCR_COUNT + 5, "mod_tab needs one entry per screen"
+mod_first   .byte 0, 3, 6, 7, 21, 39, SCR_LOGON, SCR_MBD, SCR_MUD, SCR_MGF, SCR_MPF, SCR_MAE   ; the first screen of each module (the last five: the stand-ins of the area modules)
 n_bundle    .text "MODULE.TXT"
 scr_names
         #scrname "ANSI"
@@ -5546,6 +5571,11 @@ scr_dirs
         #scrdir "NEWUSER"
         #scrdir "GLOBAL"
         #scrdir "LOGON"
+        #scrdir "BOARDS"
+        #scrdir "UDBOARDS"
+        #scrdir "GFILES"
+        #scrdir "PFILES"
+        #scrdir "AREAED"
 
 ; file name endings per variant, 8 bytes each: length, text, padded
 ; variant 0 is the plain ASCII source, the others are shown raw

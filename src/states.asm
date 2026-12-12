@@ -129,3 +129,8 @@ SCR_EAOWN   = 60       ; EA on account 1 (the sysop): the table with the level i
 SCR_EAOWN80 = 61
 SCR_AEQ    = 62        ; the area editor's question (v108 = the question, v109 = what it starts with), then B_AEI
 SCR_COUNT  = 63
+SCR_MBD    = 63        ; stand-ins (no screen): the module of the area messages is mod_tab[SCR_M..]; an overlay's MSG_DEF is one of them
+SCR_MUD    = 64        ; UDBOARDS
+SCR_MGF    = 65        ; GFILES
+SCR_MPF    = 66        ; PFILES
+SCR_MAE    = 67        ; AREAED (the area editor, all places)

@@ -928,48 +928,8 @@ _z      lda #0
         sta al_h
         rts
 
-; as_pfx: A = the number of the board in its list: as_ti becomes "(n)title", 16 characters at most (the prompt shows it like the title of an area)
-as_pfx  ldx #0
-_t10    cmp #10
-        bcc _o
-        sbc #10
-        inx
-        bne _t10
-_o      ora #'0'
-        pha
-        lda #'('
-        sta as_pb
-        ldy #1
-        txa
-        beq _no
-        ora #'0'
-        sta as_pb,y
-        iny
-_no     pla
-        sta as_pb,y
-        iny
-        lda #')'
-        sta as_pb,y
-        iny
-        ldx #0
-_cp     cpy #16
-        bcs _z2
-        lda as_ti,x
-        beq _z2
-        sta as_pb,y
-        iny
-        inx
-        bne _cp
-_z2     lda #0
-        sta as_pb,y
-        ldx #0
-_bk     lda as_pb,x
-        sta as_ti,x
-        beq _r2
-        inx
-        bne _bk
-_r2     rts
-as_pb   .fill 18, 0
+; as_pfx: the title of a base stays as it is (the prompt reads [Boards/Local/General]; it used to put the board's number in front: "(1) General")
+as_pfx  rts
 as_inb  .byte 0
 as_flt  .byte 0
 ; as_hasl: X = 2 when the list in view has an entry that is not a folder (or an area), else 1

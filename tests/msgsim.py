@@ -163,9 +163,9 @@ def prompts(prg, fs):
     A = [x[1] for x in answers]
     ok &= check("finished", ok)
     ok &= check("A in Boards asks for the name of a base, AL for the name of a folder", b"Name of base:" in A[1] and b"Name of folder:" in A[3], (A[1] + A[3])[-120:])
-    ok &= check("nothing is made before Are you sure? is answered Y", b"Cancel." in A[9] and b"NEWF" not in A[10], A[10][-100:])
+    ok &= check("nothing is made before Are you sure? is answered Y", b"Cancelled." in A[9] and b"NEWF" not in A[10], A[10][-100:])
     ok &= check("a bad level is asked again; a base asks Read level then Write level (read 0 keeps write 1)", b"Level 0-3." in A[14] and b"keeps 1" in A[15] and b"NEWB Added." in A[17], (A[14] + A[15] + A[17])[-160:])
-    ok &= check("AT asks everything first, then Are you sure?: N changes nothing", b"Cancel." in A[23] and b"NewbomeT" not in A[24], A[24][-100:])
+    ok &= check("AT asks everything first, then Are you sure?: N changes nothing", b"Cancelled." in A[23] and b"NewbomeT" not in A[24], A[24][-100:])
     ok &= check("AT of a base asks Write level too; Y changes the title and the levels", b"Changed." in A[29] and b"NewbomeX" in A[30], A[30][-100:])
     lst = [v for k, v in uci.files.items() if str(k).upper().endswith("BOARDS/_BBS/INDEX.LST")]
     ok &= check("the list has ITEM 1/3 for NEWB and 2/2 for OTH", lst and b"ITEM  1/3  base NEWB" in lst[0] and b"ITEM  2  base OTH" in lst[0], lst[0][-120:] if lst else b"")

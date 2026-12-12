@@ -214,7 +214,7 @@ gr_unk:
         sta gr_n
         ldx cur
         lda n_area,x
-        bne _miss               ; (in an area the numbers are its own)
+        bne _ar                 ; (in an area the numbers are its own)
         ldy #0
 _dg     lda cmd_line,y
         beq _dn
@@ -258,6 +258,26 @@ _dn     lda gr_n
         sta ovl_op
         ldy gr_hit
         jmp dc_run
+_ar     ldy #0                  ; in an area a number that is not an entry of its list says so, the same words as AT 3 of two
+_ad     lda cmd_line,y
+        beq _ae
+        sec
+        sbc #'0'
+        cmp #10
+        bcs _miss
+        iny
+        bne _ad
+_ae     cpy #0
+        beq _miss
+        lda #<m_noit
+        ldy #>m_noit
+        jsr put_v108
+        lda #0
+        sta bi_gstr + 19 * 32
+        jsr ea_show_msg
+        clc
+        rts
+m_noit  .null "No item."
 _miss   lda #SCR_UNK
         ldx #B_UNK
         jsr start_screen

@@ -118,8 +118,10 @@ _sd     lda #0
 _first  lda #<m_first
         ldy #>m_first
         bne _say
-_lv     lda #<m_nobase
-        ldy #>m_nobase
+_lv     lda #<m_notin
+        ldy #>m_notin
+        jsr msg_named
+        jmp to_prompt
 _say    jsr p_str
         jsr p_flush
         jmp to_prompt
@@ -549,8 +551,12 @@ MS_PTR  = 1                     ; the parts of mslib.asm this overlay uses (the 
 MS_LNK  = 1
 MS_ARG  = 0
 MS5     = 0
+MSG_DEF = SCR_MBD            ; the messages of this overlay are sections of the BOARDS module (system/boards/MODULE.TXT)
+msg_flush = o_flush
         .include "mslib.asm"
-m_nobase .null "No such base."
+        .include "msg.inc"
+        .include "msgmac.inc"
+m_notin #named "BDNOTIN"
 m_nowr  .null "Your level may not write here."
 m_first .null "Read a message first (R n)."
 

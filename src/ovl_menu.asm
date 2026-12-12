@@ -1509,7 +1509,6 @@ _st     lda #0
 s_sdd   .null "SOUNDS/PAGE"
 s_sdn   .null "PAGE.SEQ"
 
-lo_len      .word 0             ; the length of the board's own MODULE.TXT of the module being read (preload)
 ; --- read the MODULE.TXT of every module at start-up (and for R) ---
 preload:
         lda #0
@@ -1548,6 +1547,7 @@ _pl     lda mod
         sta lo_len+1
         sta reu_len+1
         ldx mod
+        jsr bund_lo             ; (a LOCAL file longer than the slot is cut: it must not run into the next module's bundle)
         jsr bund_reu
         lda #RC_STASH
         jsr reu_do
@@ -1573,12 +1573,8 @@ _nl     lda mod
         lda ms_len_hi
         sta reu_len+1
         adc lo_len+1
-        cmp #>TR_LEN    ; LOCAL + SYSTEM longer than the screen buffer: what does not fit is not used (it is
-        bcc _fit                    ; the end of the shipped file, which a LOCAL copy of it hides anyway)
-        lda #<TR_LEN
-        sta bund_llo,x
-        lda #>TR_LEN
-_fit    sta bund_lhi,x
+        jsr bund_cap            ; LOCAL + SYSTEM longer than the slot of the module (bund_max): what does not fit is not used (it is
+        sta bund_lhi,x          ; the end of the shipped file, which a LOCAL copy of it hides anyway)
         inc c_scn
         lda #1
         sta bund_ok,x

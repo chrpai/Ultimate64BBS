@@ -31,7 +31,7 @@ ms5_start
         ldx cur
         lda n_fold,x
         cmp #2
-        bcc _nb
+        bcc _ni
         jsr inf_get
         bcs _nb
         lda cmd_opp
@@ -83,9 +83,12 @@ _g      lda an
 _nm     lda #<m_nomsg
         ldy #>m_nomsg
         bne ms5_say
+_ni     lda #<m_notin
+        ldy #>m_notin
+        bne ms5_say
 _nb     lda #<m_nobase
         ldy #>m_nobase
-ms5_say jsr msg_named           ; (a section of MAIN's MODULE.TXT: RDNB, RDNM, RDNN, RDEN)
+ms5_say jsr msg_named           ; (a section of the BOARDS module: RDNM, RDNN, RDEN)
         jsr p_flush
         jmp to_prompt
 
@@ -561,7 +564,8 @@ m_item  #named "RDI"
 
 rv      .word 0
 rm      .byte 0
-m_nobase #named "RDNB"
+m_nobase #named "BDNOBASE"
+m_notin #named "BDNOTIN"
 m_nomsg #named "RDNM"
 m_nonew #named "RDNN"
 m_end   #named "RDEN"
@@ -574,7 +578,7 @@ m_keys  #named "RDK"
 rc      .byte 0
 
 msg_flush = o_flush
-MSG_DEF = SCR_PROMPT
+MSG_DEF = SCR_MBD            ; the sections are in the BOARDS module (system/boards/MODULE.TXT)
 MS3     = 0
 MS_PTR  = 1                     ; the parts of mslib.asm this overlay uses (the pointer, lnk_rep, argnum and argmsg)
 MS_LNK  = 0

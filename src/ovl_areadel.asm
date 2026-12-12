@@ -127,9 +127,16 @@ ae_delf lda LIN
         cmp #'Y'
         beq _ey
         lda #'N'
-_ey     pha                     ; the answer is shown after the question: Y, or N for any other key
+_ey     pha                     ; the answer is shown after the question as a word: Yes, or No for any other key
         ldx cur
-        jsr node_putc
+        cmp #'Y'
+        beq _sy
+        lda #<m_no
+        ldy #>m_no
+        bne _sp
+_sy     lda #<m_yes
+        ldy #>m_yes
+_sp     jsr node_puts
         pla
         cmp #'Y'
         bne _no
@@ -370,6 +377,8 @@ a3l     .byte 0
 a3fl    .byte 0
 a3fo    .byte 0
 m_gonef .null "Deleted."
+m_yes   .null "Yes", 13, 10
+m_no    .null "No", 13, 10
 m_stay  .null "Some files stay."
 
 ae_fk   .byte 0

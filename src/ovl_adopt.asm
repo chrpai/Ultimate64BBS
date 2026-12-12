@@ -153,7 +153,8 @@ _none   lda #<m_none
         jmp say
 _nb     lda #<m_nobase
         ldy #>m_nobase
-        jmp say
+        jsr msg_named
+        jmp to_prompt
 ; ---- A n, A name
 _pick   lda cmd_arg
         cmp #'0'
@@ -329,7 +330,8 @@ say     jsr p_str               ; AY = a text, then the prompt (this runs outsid
 s_head  .null 13, "Files without a post:", 13
 m_none  .null 13, "No files to add.", 13
 m_inbase .null 13, "Not in a base.", 13
-m_nobase .null 13, "No such base.", 13
+        .include "msgmac.inc"
+m_nobase #named "BDNOBASE"
 m_nofile .null 13, "No such file.", 13
 
 MS3     = 0
@@ -337,4 +339,7 @@ MS_PTR  = 0                     ; the parts of mslib.asm this overlay uses (the 
 MS_LNK  = 0
 MS_ARG  = 1
 MS5     = 0
+MSG_DEF = SCR_MBD            ; the messages of this overlay are sections of the BOARDS module (system/boards/MODULE.TXT)
+msg_flush = o_flush
         .include "mslib.asm"
+        .include "msg.inc"

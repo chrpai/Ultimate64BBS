@@ -44,7 +44,7 @@ _go     jsr inf_get
         bcc _ok
         lda #<m_nobase
         ldy #>m_nobase
-_m      jsr ob_msg
+        jsr msg_named
         clc
         rts
 _ok     lda m_rq
@@ -308,7 +308,10 @@ MS_PTR  = 0                     ; the parts of mslib.asm this overlay uses (the 
 MS_LNK  = 0
 MS_ARG  = 1
 MS5     = 0
+MSG_DEF = SCR_MBD            ; the messages of this overlay are sections of the BOARDS module (system/boards/MODULE.TXT)
+msg_flush = o_flush
         .include "mslib.asm"
+        .include "msg.inc"
 
 ; the four texts come twice, 32 bytes each: the second set (+128) is shown in a file base (the folder of the base is PROF/UDBOARDS/...)
 m_none  .null "There are no messages."
@@ -327,7 +330,8 @@ m_deldf .null "File deleted."
         .fill 32-(*-m_deldf), 0
 m_restf .null "File restored."
         .fill 32-(*-m_restf), 0
-m_nobase .null "No such base."
+        .include "msgmac.inc"
+m_nobase #named "BDNOBASE"
 ; ob_mf: A/Y = one of the four texts: the file version in a file base
 ob_mf   ldx PTH+6             ; (PROF/UDBOARDS/...)
         cpx #'D'

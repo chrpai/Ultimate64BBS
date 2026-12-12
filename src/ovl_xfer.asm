@@ -104,6 +104,8 @@ _no     lda #<m_nofile
         bne ms_say
 _lv     lda #<m_nobase
         ldy #>m_nobase
+        jsr msg_named
+        jmp to_prompt
 ms_say  ldx cur                 ; (DL and U run outside the list: the message goes to the caller, then the prompt)
         jsr node_puts
         jmp to_prompt
@@ -147,11 +149,15 @@ m_dir   .null 13, 10, "Not in a base.", 13, 10
 m_nofile .null 13, 10, "No such file.", 13, 10
 m_nowr  .null 13, 10, "Your level may not upload here.", 13, 10
 
-m_nobase .null 13, 10, "No such base.", 13, 10
+        .include "msgmac.inc"
+m_nobase #named "BDNOBASE"
 
 MS3     = 0
 MS_PTR  = 0
 MS_LNK  = 0
 MS_ARG  = 1
 MS5     = 0
+MSG_DEF = SCR_MBD            ; the messages of this overlay are sections of the BOARDS module (system/boards/MODULE.TXT)
+msg_flush = o_flush
         .include "mslib.asm"
+        .include "msg.inc"

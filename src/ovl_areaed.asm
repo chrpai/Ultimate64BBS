@@ -144,7 +144,17 @@ _cd     cpx #2
         sta SV+3,y
         lda #0
         sta SV+4,y
-_go     jmp ae_prompt
+_go     ldy #0                  ; AT n and ML n: the number must be an entry of the list now, not after the questions
+_gl     lda cmd_arg,y
+        sta LIN,y
+        beq _gv
+        iny
+        cpy #40
+        bcc _gl
+_gv     jsr ae_chk
+        bcc _gp
+        jmp ae_msg              ; (A, Y = the message: No such item, or the list is empty)
+_gp     jmp ae_prompt
 ae_run  txa
         asl a
         tax
@@ -513,19 +523,10 @@ ae_prompt
         tay
         pla
         jsr put_v108            ; (Y = the end of the question)
+        ldy #0                  ; v119: a blank line in front of the first question of a command only (never the level: it follows the title)
         lda SV
         cmp #7
-        bne _nlv
-        lda SV+14               ; the level question names the level it keeps: "(Enter keeps 2)"
-        clc
-        adc #'0'
-        sta bi_gstr + 8 * 32,y
-        iny
-        lda #')'
-        sta bi_gstr + 8 * 32,y
-        lda #0
-        sta bi_gstr + 8 * 32 + 1,y
-_nlv    ldy #0                  ; v119: a blank line in front of the first question of a command only
+        beq _nb
         lda ovl_op              ; (1: a line was typed at the previous question; 4: AREAED3.OVL asks the next one)
         cmp #1
         beq _nb
@@ -585,7 +586,17 @@ _mk     ldx cur
 ae_pre  lda #0
         sta PB
         ldy #0
-        lda SV+1                ; (the levels and the one key are asked at step 0: nothing in the line; a 0-3 typed replaces it, Enter alone keeps it)
+        lda SV
+        cmp #7
+        bne _nl
+        lda SV+14               ; a level question starts with the level it has now (or the default), to be edited like a title
+        clc
+        adc #'0'
+        sta PB
+        sty PB+1
+        iny
+        rts
+_nl        lda SV+1                ; (the levels and the one key are asked at step 0: nothing in the line; a 0-3 typed replaces it, Enter alone keeps it)
         cmp #1
         bne _no
         lda SV
@@ -898,7 +909,7 @@ s_crlf  .byte 13, 10, 0
 
 p_lo    .byte q0-q0, q2-q0, q3-q0, q4-q0, q5-q0, q7-q0, q8-q0, q9-q0, q1-q0, q11-q0, q12-q0, q13-q0, q14-q0, q15-q0, q16-q0, q17-q0
 q0      .null "Name"
-q1      .null "Read level 0-3 (keeps "
+q1      .null "Read level 0-3"
 q2      .null "Title"
 q3      .null "New area name"
 q4 = q2
@@ -906,11 +917,11 @@ q5      .null "Item number"
 q7 = q2
 q8      .null "Move item"
 q9      .null "To number"
-m_cancel .null "Cancel."
+m_cancel .null "Cancelled."
 q11     .null "Delete files too? (y/N)"
 q12     .null "Name of folder"
 q13     .null "Name of base"
-q15     .null "Write level 0-3 (keeps "
+q15     .null "Write level 0-3"
 q14     .null "Are you sure? (y/N)"
 q16     .null "Delete folder? (y/N)"
 q17     .null "Delete base? (y/N)"

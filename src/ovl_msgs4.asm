@@ -308,20 +308,27 @@ m_rb    .null "Index rebuilt, messages: "
 
 
 
-m_nobase .null 13, 10, "No such base.", 13, 10
+        .include "msgmac.inc"
 
 MS3     = 0
 MS_PTR  = 0                     ; the parts of mslib.asm this overlay uses (the pointer, lnk_rep, argnum and argmsg)
 MS_LNK  = 1
 MS_ARG  = 1
 MS5     = 0
+MSG_DEF = SCR_MBD            ; the messages of this overlay are sections of the BOARDS module (system/boards/MODULE.TXT)
+msg_flush = o_flush
         .include "mslib.asm"
+        .include "msg.inc"
 
 ; ---- D / UD (ovl_op 30 / 31): `D n` one item (n/k a response), `D 2-5` a range, `D 1,4,7-9` a list, `D *` every item; the deleted flag of its index record,
 ; and the root's count of replies follows. The thread links stay as they are: the readers skip a deleted record and go on to the next one.
 ms_del  lda ovl_op
         sta dm
         jsr st_load
+        ldx cur
+        lda n_fold,x            ; D and UD work inside a base only
+        cmp #2
+        bcc _ni
         jsr inf_get
         bcs _lv
         lda #0
@@ -411,7 +418,12 @@ _no     lda #<m_nomsg
         bne _sy
 _lv     lda #<m_nobs
         ldy #>m_nobs
-        jsr ob_msg
+        jsr msg_named
+        clc
+        rts
+_ni     lda #<m_notin
+        ldy #>m_notin
+        jsr msg_named
         clc
         rts
 _sy     jsr ob_mf
@@ -485,7 +497,8 @@ m_deldf .null "File deleted."
         .fill 32-(*-m_deldf), 0
 m_restf .null "File restored."
         .fill 32-(*-m_restf), 0
-m_nobs .null "No such base."
+m_nobs #named "BDNOBASE"
+m_notin #named "BDNOTIN"
 ; ob_mf: A/Y = one of the four texts: the file version in a file base
 ob_mf   ldx PTH+6             ; (PROF/UDBOARDS/...)
         cpx #'D'

@@ -6,7 +6,7 @@
 ; nothing here may call another overlay.
 
         .enc "none"
-MOD_COUNT = 6           ; the modules (board.asm)
+MOD_COUNT = 12          ; the modules (board.asm)
 OVL_BASE = $E000
         * = OVL_BASE
         .text "OV"
